@@ -1,0 +1,28 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+      - backend_venv:/app/.venv # keep the container's own venv, don't let the host's overwrite it
+    command: uv run uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=http://backend:8000 # service name = hostname on the compose network
+    volumes:
+      - ./frontend:/app
+      - frontend_venv:/app/.venv
+    depends_on:
+      - backend
+    command: uv run streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+
+volumes:
+  backend_venv:
+  frontend_venv:

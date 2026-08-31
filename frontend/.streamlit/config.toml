@@ -1,0 +1,32 @@
+# Visual theme for the BuyWise frontend.
+#
+# Streamlit's defaults are recognisably Streamlit — hot pink accents, hard
+# corners, a lot of vertical air. This is a small, deliberate palette instead:
+# one teal accent used only for things you can act on, near-black slate text,
+# and a barely-there grey for surfaces so the cards read as objects on a page
+# rather than boxes on a box.
+#
+# lib/ui.py derives everything else (hairlines, muted text, tints) from these
+# four colours via CSS color-mix, so changing a value here changes the whole
+# app consistently — and the app still holds together if a user flips to dark
+# mode from the settings menu.
+
+[theme]
+base = "light"
+primaryColor = "#0E7C6B"            # teal — buttons, focus, the accent tint
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6F7"  # sidebar, widget fills
+textColor = "#17212B"                 # slate, not pure black
+linkColor = "#0E7C6B"
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
+showWidgetBorder = true
+headingFontWeights = [700, 650, 600]
+
+[client]
+# Keep the settings menu (so the theme can be toggled) but drop the developer
+# chrome — this is a demo people look at, not an app they deploy from.
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

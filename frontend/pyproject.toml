@@ -1,0 +1,23 @@
+[project]
+name = "buywise-frontend"
+version = "0.1.0"
+description = "BuyWise — Streamlit frontend, talks to the FastAPI backend over HTTP."
+requires-python = ">=3.11"
+dependencies = [
+    # 1.50+: st.navigation multipage, st.dialog(dismissible=False) for the
+    # confirmation modal, st.button(icon=...), bordered containers.
+    "streamlit>=1.50.0",
+    "requests>=2.31.0",
+]
+
+[dependency-groups]
+# lib/picks.py is pure logic with no Streamlit import, so it can be tested
+# directly. The rest of the frontend is layout, and is checked by running it.
+dev = ["pytest>=8.0"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
