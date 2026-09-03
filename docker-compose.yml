@@ -1,28 +1,36 @@
-services:
-  backend:
-    build: ./backend
-    ports:
-      - "8000:8000"
-    env_file:
-      - ./backend/.env
-    volumes:
-      - ./backend:/app
-      - backend_venv:/app/.venv # keep the container's own venv, don't let the host's overwrite it
-    command: uv run uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+# One service, because BuyWise is one application.
+#
+# It used to be two: a FastAPI backend and a Streamlit frontend that talked to
+# it over HTTP. Every request went Streamlit -> requests -> uvicorn -> the
+# exact Python function Streamlit could have called itself, and back through
+# JSON. That bought two images, two lockfiles, a hostname to misconfigure and
+# a "can't reach the backend" failure mode — for a single client running on
+# the same machine. The seam that mattered (one named place listing everything
+# the interface may do) is still there, in buywise/services.py. Only the
+# socket is gone.
 
-  frontend:
-    build: ./frontend
+services:
+  buywise:
+    build: .
     ports:
       - "8501:8501"
+    env_file:
+      - ./.env
     environment:
-      - BACKEND_URL=http://backend:8000 # service name = hostname on the compose network
+      # macOS bind mounts don't forward filesystem events into the container,
+      # so the default (inotify) watcher never fires and the code you edit on
+      # the host sits there unnoticed by the running process. Polling sees it.
+      # Set here rather than in .streamlit/config.toml because it is a symptom
+      # of the mount, not of the app: running Streamlit directly on the host
+      # keeps the cheaper event-based watcher.
+      - STREAMLIT_SERVER_FILE_WATCHER_TYPE=poll
+      - STREAMLIT_SERVER_RUN_ON_SAVE=true
     volumes:
-      - ./frontend:/app
-      - frontend_venv:/app/.venv
-    depends_on:
-      - backend
-    command: uv run streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+      - .:/app
+      - venv:/app/.venv # keep the container's own venv, don't let the host's overwrite it
+    command: >
+      uv run streamlit run app.py
+      --server.address 0.0.0.0 --server.port 8501
 
 volumes:
-  backend_venv:
-  frontend_venv:
+  venv:
